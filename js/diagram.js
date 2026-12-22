@@ -172,8 +172,9 @@
         fill: "transparent",
       });
       const y = row.top + row.height - 13;
-      el(doc, g, "circle", { cx: GUTTER - 18, cy: y - 4, r: 11, fill: color });
-      text(g, GUTTER - 18, y, String(row.number + start), { "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#ffffff" });
+      const picked = e.line === selectedLine;
+      el(doc, g, "circle", { cx: GUTTER - 18, cy: y - 4, r: picked ? 14 : 11, fill: color });
+      text(g, GUTTER - 18, y, String(row.number + start), { "font-size": picked ? 13 : 11, "font-weight": 700, "text-anchor": "middle", fill: "#ffffff" });
       wrap(e.date, 11.5, GUTTER - 44).slice(0, 2).forEach((line, i) =>
         text(g, PAD, y + i * 13, line, { "font-size": 11.5, fill: "#4b5563" }),
       );
