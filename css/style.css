@@ -45,13 +45,13 @@ form label input, form label select, form label textarea { display: block; width
   body { max-width: 1640px; }
   .figure { max-width: 1440px; }
   body:not(.editing) .figure { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start; }
-  body:not(.editing) .dock { position: sticky; top: 8px; bottom: auto; padding: 0; }
+  body:not(.editing) .dock { position: sticky; top: 8px; bottom: auto; padding: 0; margin-top: 115px; }
   body:not(.editing) .detail { margin-top: 0; max-height: calc(100vh - 90px); }
 }
 /* 編集欄を開いているときは、横幅に余裕がある場合だけ右に置く */
 @media (min-width: 1500px) {
   body.editing .figure { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
-  body.editing .dock { position: sticky; top: 8px; bottom: auto; padding: 0; }
+  body.editing .dock { position: sticky; top: 8px; bottom: auto; padding: 0; margin-top: 115px; }
   body.editing .detail { margin-top: 0; max-height: calc(100vh - 90px); }
 }
 #pages { display: none; }

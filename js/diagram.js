@@ -169,7 +169,7 @@
       el(doc, g, "title", {}, `${e.date} ${e.label}${e.detail ? `\n${e.detail}` : ""}`);
       el(doc, g, "rect", {
         x: PAD / 2, y: row.top, width: L.width - PAD, height: row.height, rx: 4,
-        fill: e.line === selectedLine ? "#dbeafe" : "transparent",
+        fill: "transparent",
       });
       const y = row.top + row.height - 13;
       el(doc, g, "circle", { cx: GUTTER - 18, cy: y - 4, r: 11, fill: color });
@@ -177,9 +177,12 @@
       wrap(e.date, 11.5, GUTTER - 44).slice(0, 2).forEach((line, i) =>
         text(g, PAD, y + i * 13, line, { "font-size": 11.5, fill: "#4b5563" }),
       );
-      const stroke = { stroke: color, "stroke-width": 2, fill: "none", "stroke-dasharray": e.kind === "planned" ? "7 5" : "none" };
+      const stroke = { stroke: color, "stroke-width": e.line === selectedLine ? 4 : 2, fill: "none", "stroke-dasharray": e.kind === "planned" ? "7 5" : "none" };
       const head = (x, hy, dir) =>
-        el(doc, g, "path", { d: `M${x} ${hy} l${-10 * dir} -5 v10 z`, fill: color });
+        el(doc, g, "path", {
+          d: `M${x} ${hy} l${-10 * dir} -5 v10 z`, fill: color,
+          ...(e.line === selectedLine ? { stroke: color, "stroke-width": 2.5, "stroke-linejoin": "round" } : {}),
+        });
       const label = { "font-size": 13, "font-weight": 600, fill: e.kind === "normal" ? "#111827" : color };
       if (row.fromX === row.toX) {
         const x = row.fromX;
@@ -196,7 +199,7 @@
           text(g, mid, y - 7 - (row.lines.length - 1 - i) * 17, line, {
             ...label,
             "text-anchor": "middle",
-            stroke: e.line === selectedLine ? "#dbeafe" : "#ffffff",
+            stroke: "#ffffff",
             "stroke-width": 4,
             "paint-order": "stroke",
           }),
