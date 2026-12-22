@@ -40,12 +40,14 @@ form label input, form label select, form label textarea { display: block; width
   main, body.editing main { display: flex; flex-direction: column; align-items: stretch; }
   .figure { order: -1; padding: 12px; }
 }
+#pages { display: none; }
 @media print {
-  .no-print { display: none !important; }
-  body { background: #fff; max-width: none; padding: 0; }
-  main, body.editing main { display: block; padding: 0; }
-  .card, body.editing .figure { padding: 0; max-width: none; }
-  #diagram { overflow: visible; max-height: none; }
-  #diagram svg { width: 100%; min-width: 0; height: auto; }
   @page { size: A4 landscape; margin: 8mm; }
+  body { background: #fff; max-width: none; margin: 0; padding: 0; }
+  .no-print, main { display: none !important; }
+  #pages { display: block; }
+  .page { break-after: page; break-inside: avoid; }
+  .page:last-child { break-after: auto; }
+  /* 縦向きの紙でも1ページからはみ出さないように、高さも制限する */
+  .page svg { display: block; margin: 0 auto; max-height: 98vh; }
 }

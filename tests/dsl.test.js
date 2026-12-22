@@ -44,3 +44,19 @@ test("長い内容は折り返し、行が高くなる", () => {
   assert.ok(L.rows[0].lines.length > 1);
   assert.strictEqual(L.rows[0].lines.join(""), "あ".repeat(40));
 });
+
+test("印刷のページ分け：行を落とさず、見出しを末尾に残さない", () => {
+  const lines = ["== 一 =="];
+  for (let i = 0; i < 40; i++) lines.push(`A -> B : ${i}`, ...(i === 19 ? ["== 二 =="] : []));
+  const model = dsl.parse(lines.join("\n"));
+  const pages = diagram.paginate(model);
+  assert.ok(pages.length > 1);
+  const labels = pages.flatMap((p) => p.model.items.filter((i) => i.type === "event").map((i) => i.label));
+  assert.deepStrictEqual(labels, Array.from({ length: 40 }, (_, i) => String(i)));
+  for (const [n, p] of pages.entries()) {
+    assert.strictEqual(p.model.items.at(-1).type, "event");
+    assert.strictEqual(p.model.items[0].type, "phase");
+    assert.strictEqual(p.start, Number(p.model.items.find((i) => i.type === "event").label), `page ${n}`);
+  }
+  assert.strictEqual(diagram.paginate(dsl.parse(samples[0].text)).length, 1);
+});

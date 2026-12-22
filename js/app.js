@@ -223,6 +223,22 @@
     image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText())}`;
   });
   $("print").addEventListener("click", () => window.print());
+  // 印刷の直前に、ページごとの図を作る（Ctrl+P でも同じになる）
+  window.addEventListener("beforeprint", () => {
+    $("pages").replaceChildren(
+      ...diagram.paginate(state.model).map(({ model, start }) => {
+        const page = document.createElement("div");
+        page.className = "page";
+        const svg = diagram.render(document, model, { highlight: state.highlight, start });
+        const { width } = diagram.layout(model);
+        svg.setAttribute("width", `${(100 * width) / Math.max(width, diagram.PAGE_MIN_WIDTH)}%`);
+        svg.removeAttribute("height");
+        page.append(svg);
+        return page;
+      }),
+    );
+  });
+  window.addEventListener("afterprint", () => $("pages").replaceChildren());
 
   $("open").addEventListener("click", () => $("file").click());
   $("file").addEventListener("change", async () => {

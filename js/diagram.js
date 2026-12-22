@@ -64,6 +64,51 @@
     return { width, height, title, headTop, headHeight, columns, nameLines, bands, rows, legendTop, sourceLines };
   }
 
+  // A4横の印刷できる範囲（281mm × 194mm）の縦横比
+  const PAGE_RATIO = 194 / 281;
+  const PAGE_MIN_WIDTH = 900; // 登場者が少ない図を、大きく引き伸ばさないための下限
+  const SHRINK = 1.2; // この割合までのはみ出しは、縮小して1枚に収める
+
+  /** 印刷用に、行の途中で切れないようにページへ分ける */
+  function paginate(model) {
+    const whole = layout(model);
+    const capacity = Math.max(whole.width, PAGE_MIN_WIDTH) * PAGE_RATIO;
+    if (whole.height <= capacity * SHRINK) return [{ model, start: 0 }];
+
+    const room = capacity - layout({ ...model, items: [] }).height; // 題名・登場者・凡例を除いた高さ
+    const heights = new Map(whole.rows.map((r) => [r.event, r.height]));
+    const pages = [];
+    let items = [];
+    let used = 0;
+    let start = 0;
+    let count = 0;
+    let phase = null;
+
+    model.items.forEach((item, i) => {
+      const isPhase = item.type === "phase";
+      const height = isPhase ? 34 : heights.get(item);
+      // 見出しだけがページの末尾に残らないように、次の行と一緒に送る
+      const next = model.items[i + 1];
+      const need = height + (isPhase && next && next.type === "event" ? heights.get(next) : 0);
+      if (items.some((x) => x.type === "event") && used + need > room) {
+        pages.push({ model: { ...model, items }, start });
+        start = count;
+        items = [];
+        used = 0;
+        if (!isPhase && phase) {
+          items.push({ type: "phase", name: `${phase.name}（続き）` });
+          used = 34;
+        }
+      }
+      items.push(item);
+      used += height;
+      if (isPhase) phase = item;
+      else count += 1;
+    });
+    pages.push({ model: { ...model, items }, start });
+    return pages;
+  }
+
   function el(doc, parent, name, attrs, text) {
     const node = doc.createElementNS(NS, name);
     for (const [key, value] of Object.entries(attrs || {})) node.setAttribute(key, String(value));
@@ -73,7 +118,7 @@
   }
 
   function render(doc, model, view) {
-    const { selectedLine = null, highlight = null } = view || {};
+    const { selectedLine = null, highlight = null, start = 0 } = view || {};
     const L = layout(model);
     const svg = el(doc, null, "svg", {
       xmlns: NS,
@@ -128,7 +173,7 @@
       });
       const y = row.top + row.height - 13;
       el(doc, g, "circle", { cx: GUTTER - 18, cy: y - 4, r: 11, fill: color });
-      text(g, GUTTER - 18, y, String(row.number), { "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#ffffff" });
+      text(g, GUTTER - 18, y, String(row.number + start), { "font-size": 11, "font-weight": 700, "text-anchor": "middle", fill: "#ffffff" });
       wrap(e.date, 11.5, GUTTER - 44).slice(0, 2).forEach((line, i) =>
         text(g, PAD, y + i * 13, line, { "font-size": 11.5, fill: "#4b5563" }),
       );
@@ -172,5 +217,5 @@
     return svg;
   }
 
-  global.SeqMaker.diagram = { layout, render, wrap };
+  global.SeqMaker.diagram = { layout, render, wrap, paginate, PAGE_MIN_WIDTH };
 })(typeof window !== "undefined" ? window : globalThis);
