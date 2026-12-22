@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- connect-src を許可しない（default-src 'none'）ので、外部にも内部にも送信できない -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>シーケンス図メーカー</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top no-print">
+    <h1>シーケンス図メーカー</h1>
+    <p>内容はこの端末の中だけで扱い、外部に送信しません。</p>
+  </header>
+
+  <nav class="bar no-print" aria-label="操作">
+    <label>例を読み込む <select id="sample"><option value="">選択</option></select></label>
+    <button type="button" id="open">テキストを開く</button>
+    <button type="button" id="save-text">テキストを保存</button>
+    <button type="button" id="save-svg">SVG</button>
+    <button type="button" id="save-png">PNG</button>
+    <button type="button" id="print">印刷</button>
+    <button type="button" id="undo" disabled>元に戻す</button>
+    <input type="file" id="file" accept=".txt,text/plain" hidden>
+    <span id="status" role="status"></span>
+  </nav>
+
+  <main>
+    <section class="card side no-print">
+      <h2>テキスト</h2>
+      <textarea id="source" spellcheck="false" aria-label="図のテキスト"></textarea>
+      <ul id="errors" class="errors" aria-live="polite"></ul>
+      <details>
+        <summary>書き方</summary>
+        <pre>title 図の題名
+source 出典（任意）
+org 記号 : 表示名 / 補足
+== 区切りの見出し ==
+日付 送り手 -> 受け手 : 内容 | 詳細
+
+-&gt;  通常のやり取り
+!&gt;  問題となる行為
+=&gt;  対応・判断
+..&gt; 予定・未確定（点線）
+日付は省略できます（空白を入れないで書く）。
+# で始まる行はメモです。</pre>
+      </details>
+    </section>
+
+    <section class="card figure">
+      <div id="diagram"></div>
+    </section>
+
+    <section class="card editor no-print">
+      <h2 id="form-title">出来事の追加</h2>
+      <p class="hint">図の行を押すと編集できます。登場者の名前を押すと、関係する行を強調します。</p>
+      <form id="event-form">
+        <label>日付（任意）<input name="date" maxlength="20"></label>
+        <label>送り手<select name="from"></select></label>
+        <label>受け手<select name="to"></select></label>
+        <label>区分
+          <select name="kind">
+            <option value="normal">通常のやり取り</option>
+            <option value="problem">問題となる行為</option>
+            <option value="response">対応・判断</option>
+            <option value="planned">予定・未確定</option>
+          </select>
+        </label>
+        <label>内容<input name="label" maxlength="80"></label>
+        <label>詳細（任意）<textarea name="detail" maxlength="500" rows="3"></textarea></label>
+        <div class="buttons">
+          <button type="submit" id="submit" class="primary">追加</button>
+          <button type="button" id="up" hidden>↑</button>
+          <button type="button" id="down" hidden>↓</button>
+          <button type="button" id="delete" hidden>削除</button>
+          <button type="button" id="new" hidden>＋ 新規</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/dsl.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/samples.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

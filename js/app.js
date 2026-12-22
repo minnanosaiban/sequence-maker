@@ -1,0 +1,202 @@
+// 画面の操作。通信は一切しない。内容はこの端末の中（localStorage）にだけ残る。
+(function () {
+  "use strict";
+
+  const { dsl, diagram, samples } = window.SeqMaker;
+  const $ = (id) => document.getElementById(id);
+  const STORE = "sequence-maker:text";
+
+  const source = $("source");
+  const form = $("event-form");
+  const state = { model: null, line: null, highlight: null, undo: [] };
+
+  function load() {
+    try {
+      return localStorage.getItem(STORE);
+    } catch {
+      return null;
+    }
+  }
+
+  function save(text) {
+    try {
+      localStorage.setItem(STORE, text);
+      $("status").textContent = "この端末に自動保存しました";
+    } catch {
+      $("status").textContent = "自動保存できません。「テキストを保存」を使ってください";
+    }
+  }
+
+  const events = () => state.model.items.filter((i) => i.type === "event");
+  const current = () => events().find((e) => e.line === state.line) || null;
+
+  function draw() {
+    state.model = dsl.parse(source.value);
+    if (!current()) state.line = null;
+    if (!state.model.orgs.some((o) => o.id === state.highlight)) state.highlight = null;
+    $("diagram").replaceChildren(
+      diagram.render(document, state.model, { selectedLine: state.line, highlight: state.highlight }),
+    );
+    $("errors").replaceChildren(
+      ...state.model.errors.map((e) => {
+        const li = document.createElement("li");
+        li.textContent = `${e.line + 1}行目: ${e.message}`;
+        return li;
+      }),
+    );
+  }
+
+  function fillForm() {
+    const e = current();
+    for (const name of ["from", "to"]) {
+      const select = form.elements[name];
+      const before = select.value;
+      select.replaceChildren(
+        ...state.model.orgs.map((o) => new Option(o.name === o.id ? o.id : `${o.id}：${o.name}`, o.id)),
+      );
+      select.value = e ? e[name] : before || (state.model.orgs[name === "to" ? 1 : 0] || state.model.orgs[0] || {}).id;
+    }
+    form.elements.date.value = e ? e.date : "";
+    form.elements.kind.value = e ? e.kind : "normal";
+    form.elements.label.value = e ? e.label : "";
+    form.elements.detail.value = e ? e.detail : "";
+    $("form-title").textContent = e ? "出来事の編集" : "出来事の追加";
+    $("submit").textContent = e ? "更新" : "追加";
+    for (const id of ["up", "down", "delete", "new"]) $(id).hidden = !e;
+  }
+
+  function refresh() {
+    draw();
+    fillForm();
+  }
+
+  /** ボタンでの変更は、元に戻せるように直前の内容を残す */
+  function change(text, line = state.line) {
+    state.undo.push(source.value);
+    if (state.undo.length > 100) state.undo.shift();
+    source.value = text;
+    state.line = line;
+    $("undo").disabled = false;
+    save(text);
+    refresh();
+  }
+
+  function select(line) {
+    state.line = line;
+    refresh();
+    if (line === null) return;
+    const lines = source.value.split("\n");
+    const start = lines.slice(0, line).join("\n").length + (line ? 1 : 0);
+    source.setSelectionRange(start, start + lines[line].length);
+  }
+
+  source.addEventListener("input", () => {
+    save(source.value);
+    refresh();
+  });
+
+  $("diagram").addEventListener("click", (ev) => {
+    const org = ev.target.closest("[data-org]");
+    if (org) {
+      const id = org.getAttribute("data-org");
+      state.highlight = state.highlight === id ? null : id;
+      return draw();
+    }
+    const row = ev.target.closest("[data-line]");
+    if (row) select(Number(row.getAttribute("data-line")));
+  });
+  $("diagram").addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    ev.preventDefault();
+    ev.target.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
+
+  form.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const value = Object.fromEntries(new FormData(form));
+    if (!value.from || !value.to) return window.alert("先に、テキストに「org 名前」で登場者を書いてください。");
+    if (!value.label.trim()) return form.elements.label.focus();
+    const line = dsl.formatEvent(value);
+    if (current()) return change(dsl.replaceLine(source.value, state.line, line));
+    if (events().length >= dsl.MAX_EVENTS) return window.alert(`出来事は${dsl.MAX_EVENTS}件までです。`);
+    const next = `${source.value.replace(/\n*$/, "")}\n${line}\n`;
+    change(next, null);
+    form.elements.label.value = "";
+    form.elements.detail.value = "";
+  });
+
+  $("up").addEventListener("click", () => move(-1));
+  $("down").addEventListener("click", () => move(1));
+  function move(delta) {
+    const moved = dsl.moveEvent(source.value, state.line, delta);
+    if (moved.line !== state.line) change(moved.text, moved.line);
+  }
+  $("delete").addEventListener("click", () => change(dsl.replaceLine(source.value, state.line, null), null));
+  $("new").addEventListener("click", () => select(null));
+  $("undo").addEventListener("click", () => {
+    if (!state.undo.length) return;
+    source.value = state.undo.pop();
+    $("undo").disabled = !state.undo.length;
+    state.line = null;
+    save(source.value);
+    refresh();
+  });
+
+  const picker = $("sample");
+  picker.append(...samples.map((s) => new Option(s.name, s.id)));
+  picker.addEventListener("change", () => {
+    const sample = samples.find((s) => s.id === picker.value);
+    picker.value = "";
+    if (!sample) return;
+    if (!window.confirm(`今の内容を「${sample.name}」に置き換えます。よろしいですか？（「元に戻す」で戻せます）`)) return;
+    change(sample.text, null);
+  });
+
+  function fileName(extension) {
+    const title = (state.model.title || "sequence").replace(/[\\/:*?"<>|]/g, "").slice(0, 40);
+    return `${title}.${extension}`;
+  }
+
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
+  const svgText = () => new XMLSerializer().serializeToString(diagram.render(document, state.model, {}));
+
+  $("save-text").addEventListener("click", () =>
+    download(new Blob([source.value], { type: "text/plain;charset=utf-8" }), fileName("txt")),
+  );
+  $("save-svg").addEventListener("click", () =>
+    download(new Blob([svgText()], { type: "image/svg+xml;charset=utf-8" }), fileName("svg")),
+  );
+  $("save-png").addEventListener("click", () => {
+    const { width, height } = diagram.layout(state.model);
+    const image = new Image();
+    image.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob((blob) => (blob ? download(blob, fileName("png")) : window.alert("図が大きすぎて画像にできません。")));
+    };
+    image.onerror = () => window.alert("画像にできませんでした。SVGで保存してください。");
+    image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText())}`;
+  });
+  $("print").addEventListener("click", () => window.print());
+
+  $("open").addEventListener("click", () => $("file").click());
+  $("file").addEventListener("change", async () => {
+    const file = $("file").files[0];
+    $("file").value = "";
+    if (!file) return;
+    if (file.size > 200000) return window.alert("ファイルが大きすぎます。");
+    change((await file.text()).replace(/^﻿/, "").replace(/\r\n/g, "\n"), null);
+  });
+
+  source.value = load() ?? samples[0].text;
+  refresh();
+})();
