@@ -101,7 +101,7 @@
     const next = list[list.indexOf(current()) + delta];
     if (!next) return;
     select(next.line);
-    $("diagram").querySelector(`[data-line="${next.line}"]`).scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("diagram").querySelector(`[data-line="${next.line}"]`).scrollIntoView({ block: "center", inline: "nearest" });
   }
   $("prev").addEventListener("click", () => step(-1));
   $("next").addEventListener("click", () => step(1));
@@ -232,6 +232,30 @@
     if (file.size > 200000) return window.alert("ファイルが大きすぎます。");
     change((await file.text()).replace(/^﻿/, "").replace(/\r\n/g, "\n"), null);
   });
+
+  // 編集欄の表示。選んだ方を覚えておく。初めは、幅の狭い画面では閉じておく
+  const PANEL = "sequence-maker:editor";
+  function showEditor(open) {
+    document.body.classList.toggle("editing", open);
+    $("toggle-editor").textContent = open ? "編集欄を隠す" : "編集欄を表示";
+    $("toggle-editor").setAttribute("aria-pressed", String(open));
+  }
+  $("toggle-editor").addEventListener("click", () => {
+    const open = !document.body.classList.contains("editing");
+    showEditor(open);
+    try {
+      localStorage.setItem(PANEL, open ? "1" : "0");
+    } catch {
+      // 覚えられなくても表示の切り替えはできる
+    }
+  });
+  let panel = null;
+  try {
+    panel = localStorage.getItem(PANEL);
+  } catch {
+    // 保存を使えない場合は画面の幅で決める
+  }
+  showEditor(panel ? panel === "1" : window.innerWidth >= 1500);
 
   source.value = load() ?? samples[0].text;
   refresh();
