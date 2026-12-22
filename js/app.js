@@ -65,10 +65,46 @@
     for (const id of ["up", "down", "delete", "new"]) $(id).hidden = !e;
   }
 
+  function showDetail() {
+    const e = current();
+    const list = events();
+    const at = list.indexOf(e);
+    const add = (tag, value, className) => {
+      const node = document.createElement(tag);
+      node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    };
+    const name = (id) => state.model.orgs.find((o) => o.id === id)?.name ?? id;
+    $("detail").replaceChildren(
+      ...(e
+        ? [
+            add("h3", `${at + 1}. ${e.date ? `${e.date}　` : ""}${name(e.from)} → ${name(e.to)}：${e.label}`),
+            add("p", `区分：${dsl.KIND_LABEL[e.kind]}`, "hint"),
+            ...(e.detail ? [add("p", e.detail)] : []),
+          ]
+        : [add("p", "図の行を選ぶと、ここに詳細を表示します。", "hint")]),
+    );
+    $("prev").disabled = at <= 0;
+    $("next").disabled = at >= list.length - 1;
+  }
+
   function refresh() {
     draw();
     fillForm();
+    showDetail();
   }
+
+  /** 前後の出来事を選び、見える位置まで図を送る */
+  function step(delta) {
+    const list = events();
+    const next = list[list.indexOf(current()) + delta];
+    if (!next) return;
+    select(next.line);
+    $("diagram").querySelector(`[data-line="${next.line}"]`).scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  $("prev").addEventListener("click", () => step(-1));
+  $("next").addEventListener("click", () => step(1));
 
   /** ボタンでの変更は、元に戻せるように直前の内容を残す */
   function change(text, line = state.line) {
