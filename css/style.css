@@ -26,7 +26,7 @@ h2 { margin: 0 0 10px; font-size: 1rem; border-left: 4px solid var(--navy); padd
 #source { width: 100%; height: 34vh; resize: vertical; font-family: Consolas, "BIZ UDGothic", monospace; font-size: 0.85rem; white-space: pre; }
 .errors { margin: 6px 0; padding-left: 18px; color: #b91c1c; font-size: 0.85rem; }
 pre { white-space: pre-wrap; font-size: 0.8rem; background: var(--soft); padding: 8px; border-radius: 8px; }
-#diagram { overflow-x: auto; }
+#diagram { overflow-x: auto; min-width: 0; }
 .detail { margin-top: 10px; background: var(--soft); border-radius: 8px; padding: 10px 12px; max-height: 110px; overflow: auto; }
 .detail h3 { margin: 0; font-size: 0.95rem; }
 .detail p { margin: 4px 0 0; }
@@ -39,6 +39,20 @@ form label input, form label select, form label textarea { display: block; width
   body { padding: 0; }
   main, body.editing main { display: flex; flex-direction: column; align-items: stretch; }
   .figure { order: -1; padding: 12px; }
+}
+/* 広い画面では、詳細を図の右に置く */
+@media (min-width: 1100px) {
+  body { max-width: 1640px; }
+  .figure { max-width: 1440px; }
+  body:not(.editing) .figure { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start; }
+  body:not(.editing) .dock { position: sticky; top: 8px; bottom: auto; padding: 0; }
+  body:not(.editing) .detail { margin-top: 0; max-height: calc(100vh - 90px); }
+}
+/* 編集欄を開いているときは、横幅に余裕がある場合だけ右に置く */
+@media (min-width: 1500px) {
+  body.editing .figure { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 16px; align-items: start; }
+  body.editing .dock { position: sticky; top: 8px; bottom: auto; padding: 0; }
+  body.editing .detail { margin-top: 0; max-height: calc(100vh - 90px); }
 }
 #pages { display: none; }
 @media print {
