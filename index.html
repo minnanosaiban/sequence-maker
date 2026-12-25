@@ -7,12 +7,63 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <title>シーケンス図メーカー</title>
+  <meta name="description" content="誰が誰に、何をしたかを時系列の図にするアプリ。内容は外部に送信せず、ブラウザだけで作れます。">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://minnanosaiban.github.io/sequence-maker/">
+  <meta property="og:title" content="シーケンス図メーカー">
+  <meta property="og:description" content="誰が誰に、何をしたかを時系列の図にするアプリ。内容は外部に送信せず、ブラウザだけで作れます。">
+  <!-- og:imageは正方形を1枚目に置く（小さい枠では中央を正方形に切り抜くクローラーがあるため）。
+       Twitterは twitter:image を見るので横長で表示される。画像は scripts/make_og_image.py で再生成できる -->
+  <meta property="og:image" content="https://minnanosaiban.github.io/sequence-maker/og-image-square.png">
+  <meta property="og:image:width" content="630">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image" content="https://minnanosaiban.github.io/sequence-maker/og-image-large.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="シーケンス図メーカー">
+  <meta name="twitter:description" content="誰が誰に、何をしたかを時系列の図にするアプリ。内容は外部に送信せず、ブラウザだけで作れます。">
+  <meta name="twitter:image" content="https://minnanosaiban.github.io/sequence-maker/og-image-large.png">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header class="top no-print">
-    <h1>シーケンス図メーカー</h1>
-    <p>内容はこの端末の中だけで扱い、外部に送信しません。</p>
+  <header class="hero no-print">
+    <div class="hero-inner">
+      <div>
+        <h1>シーケンス図メーカー</h1>
+        <p class="hero-desc">誰が誰に、何をしたか。時系列の図にする。</p>
+        <ul class="hero-points">
+          <li>テキストか入力欄で作り、SVG・PNG・印刷で書き出し</li>
+          <li>内容はこの端末の中だけで扱い、外部に送信しません</li>
+        </ul>
+        <button type="button" id="ai-open" class="ai-open">? AIを利用する方法</button>
+      </div>
+      <div class="browser-mock" aria-hidden="true">
+        <div class="browser-mock-bar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="browser-mock-url">sequence-maker</span></div>
+        <div class="browser-mock-body">
+          <svg class="mock-paper" viewBox="0 0 350 244" width="100%">
+          <rect x="55" y="10" width="80" height="28" rx="6" fill="#e8edf4"/><rect x="73" y="20" width="44" height="8" rx="4" fill="#d7dade"/>
+          <line x1="95" y1="40" x2="95" y2="214" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <rect x="155" y="10" width="80" height="28" rx="6" fill="#e8edf4"/><rect x="173" y="20" width="44" height="8" rx="4" fill="#d7dade"/>
+          <line x1="195" y1="40" x2="195" y2="214" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <rect x="255" y="10" width="80" height="28" rx="6" fill="#e8edf4"/><rect x="273" y="20" width="44" height="8" rx="4" fill="#d7dade"/>
+          <line x1="295" y1="40" x2="295" y2="214" stroke="#d1d5db" stroke-width="1.5" stroke-dasharray="5 5"/>
+          <circle cx="22" cy="76" r="11" fill="#6b7280"/><text x="22" y="80" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">1</text>
+          <rect x="119" y="61" width="52" height="7" rx="3.5" fill="#d7dade"/>
+          <circle cx="95" cy="76" r="4" fill="#6b7280"/><line x1="95" y1="76" x2="186" y2="76" stroke="#6b7280" stroke-width="2.5"/><path d="M193 76l-11 -5v10z" fill="#6b7280"/>
+          <circle cx="22" cy="116" r="11" fill="#b91c1c"/><text x="22" y="120" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">2</text>
+          <rect x="119" y="101" width="52" height="7" rx="3.5" fill="#d7dade"/>
+          <circle cx="95" cy="116" r="4" fill="#b91c1c"/><line x1="95" y1="116" x2="186" y2="116" stroke="#b91c1c" stroke-width="2.5"/><path d="M193 116l-11 -5v10z" fill="#b91c1c"/>
+          <circle cx="22" cy="156" r="11" fill="#6b7280"/><text x="22" y="160" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">3</text>
+          <rect x="219" y="141" width="52" height="7" rx="3.5" fill="#d7dade"/>
+          <circle cx="195" cy="156" r="4" fill="#6b7280"/><line x1="195" y1="156" x2="286" y2="156" stroke="#6b7280" stroke-width="2.5"/><path d="M293 156l-11 -5v10z" fill="#6b7280"/>
+          <circle cx="22" cy="196" r="11" fill="#1d4ed8"/><text x="22" y="200" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">4</text>
+          <rect x="219" y="181" width="52" height="7" rx="3.5" fill="#d7dade"/>
+          <circle cx="295" cy="196" r="4" fill="#1d4ed8"/><line x1="295" y1="196" x2="204" y2="196" stroke="#1d4ed8" stroke-width="2.5"/><path d="M197 196l11 -5v10z" fill="#1d4ed8"/>
+          </svg>
+        </div>
+      </div>
+    </div>
   </header>
 
   <nav class="bar no-print" aria-label="操作">
@@ -89,6 +140,21 @@ org 記号 : 表示名 / 補足
     </section>
   </main>
   <div id="pages"></div>
+
+  <dialog id="ai-help" class="no-print" aria-labelledby="ai-title">
+    <h2 id="ai-title">AIと組み合わせて作る</h2>
+    <ol>
+      <li>下の欄のプロンプトをコピーし、「【内容】」の下に出来事の説明を書き足してからAIに送る</li>
+      <li>AIが返したコード（<code>```</code>で囲まれた部分）をコピーする</li>
+      <li>「編集欄を表示」を押し、「テキスト」欄の内容をすべて置き換えて貼り付ける（図がその場で描かれます）</li>
+    </ol>
+    <p class="ai-warning">AIに送った内容は、そのAIのサービスに渡ります。実名などを伏せてから送ってください。</p>
+    <textarea id="ai-prompt" rows="10" readonly aria-label="AIに送るプロンプト"></textarea>
+    <div class="buttons">
+      <button type="button" id="ai-copy" class="primary">プロンプトをコピー</button>
+      <button type="button" id="ai-close">閉じる</button>
+    </div>
+  </dialog>
 
   <script src="js/dsl.js"></script>
   <script src="js/diagram.js"></script>

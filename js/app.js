@@ -273,6 +273,51 @@
   }
   showEditor(panel ? panel === "1" : window.innerWidth >= 1500);
 
+  // AIに図のテキストを書いてもらうためのプロンプト。AIへの送信は利用者が自分で行う
+  const PROMPT = `下記の【内容】を、「シーケンス図メーカー」の書き方でテキストにしてください。
+出力は\`\`\`で囲んだテキストだけにしてください。説明文は不要です。
+書かれていない事実や日付は、補わないでください。
+
+【内容】
+（ここに出来事を書いてください）
+
+【書き方】
+title 図の題名
+source 出典（任意）
+org 記号 : 表示名 / 補足
+== 区切りの見出し ==
+日付 送り手 -> 受け手 : 内容 | 詳細
+
+矢印の種類
+->  通常のやり取り
+!>  問題となる行為
+=>  対応・判断
+..> 予定・未確定
+
+決まり
+- 1行に1つの出来事を、起きた順に書く
+- org の記号は、空白や : | を含まない短い名前にする。登場者は${dsl.MAX_ORGS}まで
+- 出来事は${dsl.MAX_EVENTS}件まで
+- 日付は空白を入れずに書く（省略できる）
+- 内容は短くし、長い説明は | の後ろの詳細に書く
+- # で始まる行はメモ`;
+  $("ai-prompt").value = PROMPT;
+  $("ai-open").addEventListener("click", () => {
+    $("ai-copy").textContent = "プロンプトをコピー";
+    $("ai-help").showModal();
+    $("ai-prompt").scrollTop = 0;
+  });
+  $("ai-close").addEventListener("click", () => $("ai-help").close());
+  $("ai-copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(PROMPT);
+      $("ai-copy").textContent = "コピーしました";
+    } catch {
+      $("ai-prompt").select();
+      $("ai-copy").textContent = "選択した文章を Ctrl+C でコピーしてください";
+    }
+  });
+
   source.value = load() ?? samples[0].text;
   refresh();
 })();

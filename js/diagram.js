@@ -7,7 +7,8 @@
   const COLUMN = 156;
   const PAD = 16;
   const FONT = '"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif';
-  const COLOR = { normal: "#374151", problem: "#b91c1c", response: "#1d4ed8", planned: "#c2410c" };
+  // 色は「問題となる行為」の赤と「対応・判断」の青だけ。ほかは灰色にして、予定は点線で区別する
+  const COLOR = { normal: "#6b7280", problem: "#b91c1c", response: "#1d4ed8", planned: "#6b7280" };
   const NAVY = "#003682";
 
   const charWidth = (ch, size) => (ch.charCodeAt(0) < 0x80 ? 0.58 : 1) * size;
@@ -59,8 +60,8 @@
       top += height;
     }
     const sourceLines = model.source ? wrap(model.source, 11, width - PAD * 2) : [];
-    const legendTop = top + 14;
-    const height = legendTop + 20 + sourceLines.length * 16 + PAD / 2;
+    const legendTop = top + 22; // 最後の行と凡例の間をあける
+    const height = legendTop + 20 + sourceLines.length * 16 + 14;
     return { width, height, title, headTop, headHeight, columns, nameLines, bands, rows, legendTop, sourceLines };
   }
 
@@ -132,7 +133,7 @@
 
     L.title.forEach((line, i) => text(svg, PAD, PAD + 18 + i * 26, line, { "font-size": 18, "font-weight": 700 }));
 
-    const bottom = L.legendTop - 14;
+    const bottom = L.legendTop - 18;
     L.columns.forEach((c, i) => {
       el(doc, svg, "line", {
         x1: c.x, x2: c.x, y1: L.headTop + L.headHeight, y2: bottom,
@@ -217,7 +218,7 @@
       text(svg, x + 28, L.legendTop + 4, name, { "font-size": 11 });
       x += 28 + textWidth(name, 11) + 20;
     }
-    L.sourceLines.forEach((line, i) => text(svg, PAD, L.legendTop + 26 + i * 16, line, { "font-size": 11, fill: "#4b5563" }));
+    L.sourceLines.forEach((line, i) => text(svg, PAD, L.legendTop + 28 + i * 16, line, { "font-size": 11, fill: "#4b5563" }));
     return svg;
   }
 
