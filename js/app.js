@@ -35,7 +35,7 @@
     if (!current()) state.line = null;
     if (!state.model.orgs.some((o) => o.id === state.highlight)) state.highlight = null;
     $("diagram").replaceChildren(
-      diagram.render(document, state.model, { selectedLine: state.line, highlight: state.highlight }),
+      diagram.render(document, state.model, { selectedLine: state.line, highlight: state.highlight, roomy: true }),
     );
     $("errors").replaceChildren(
       ...state.model.errors.map((e) => {
@@ -201,7 +201,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
-  const svgText = () => new XMLSerializer().serializeToString(diagram.render(document, state.model, {}));
+  const svgText = () => new XMLSerializer().serializeToString(diagram.render(document, state.model, { roomy: true }));
 
   $("save-text").addEventListener("click", () =>
     download(new Blob([source.value], { type: "text/plain;charset=utf-8" }), fileName("txt")),
@@ -210,7 +210,7 @@
     download(new Blob([svgText()], { type: "image/svg+xml;charset=utf-8" }), fileName("svg")),
   );
   $("save-png").addEventListener("click", () => {
-    const { width, height } = diagram.layout(state.model);
+    const { width, height } = diagram.layout(state.model, true);
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement("canvas");

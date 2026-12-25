@@ -29,7 +29,8 @@
     return lines;
   }
 
-  function layout(model) {
+  // roomy は画面と書き出し用の広い下余白。印刷は1ページに収めるため詰める
+  function layout(model, roomy = false) {
     const width = GUTTER + COLUMN * Math.max(model.orgs.length, 1) + PAD;
     const columns = model.orgs.map((org, i) => ({ org, x: GUTTER + COLUMN * i + COLUMN / 2 }));
     const xOf = new Map(columns.map((c) => [c.org.id, c.x]));
@@ -60,9 +61,11 @@
       top += height;
     }
     const sourceLines = model.source ? wrap(model.source, 11, width - PAD * 2) : [];
-    const legendTop = top + 22; // 最後の行と凡例の間をあける
-    const height = legendTop + 20 + sourceLines.length * 16 + 14;
-    return { width, height, title, headTop, headHeight, columns, nameLines, bands, rows, legendTop, sourceLines };
+    const legendTop = top + (roomy ? 48 : 22); // 最後の行と凡例の間をあける
+    const sourceTop = legendTop + (roomy ? 62 : 28);
+    const height = sourceTop + sourceLines.length * 16 + (roomy ? 16 : 6);
+    const lineEnd = top + 4; // 登場者の縦線はここまで
+    return { width, height, title, headTop, headHeight, columns, nameLines, bands, rows, legendTop, sourceTop, sourceLines, lineEnd };
   }
 
   // A4横の印刷できる範囲（281mm × 194mm）の縦横比
@@ -119,8 +122,8 @@
   }
 
   function render(doc, model, view) {
-    const { selectedLine = null, highlight = null, start = 0 } = view || {};
-    const L = layout(model);
+    const { selectedLine = null, highlight = null, start = 0, roomy = false } = view || {};
+    const L = layout(model, roomy);
     const svg = el(doc, null, "svg", {
       xmlns: NS,
       viewBox: `0 0 ${L.width} ${L.height}`,
@@ -133,7 +136,7 @@
 
     L.title.forEach((line, i) => text(svg, PAD, PAD + 18 + i * 26, line, { "font-size": 18, "font-weight": 700 }));
 
-    const bottom = L.legendTop - 18;
+    const bottom = L.lineEnd;
     L.columns.forEach((c, i) => {
       el(doc, svg, "line", {
         x1: c.x, x2: c.x, y1: L.headTop + L.headHeight, y2: bottom,
@@ -218,7 +221,7 @@
       text(svg, x + 28, L.legendTop + 4, name, { "font-size": 11 });
       x += 28 + textWidth(name, 11) + 20;
     }
-    L.sourceLines.forEach((line, i) => text(svg, PAD, L.legendTop + 28 + i * 16, line, { "font-size": 11, fill: "#4b5563" }));
+    L.sourceLines.forEach((line, i) => text(svg, PAD, L.sourceTop + i * 16, line, { "font-size": 11, fill: "#4b5563" }));
     return svg;
   }
 

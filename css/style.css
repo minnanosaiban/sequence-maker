@@ -33,7 +33,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 button.primary { background: var(--navy); color: #fff; }
 :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .bar button, .bar select { background: var(--card); }
-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 16px 24px; align-items: start; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 16px 60px; align-items: start; }
 .side, .editor { display: none; }
 body.editing main { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); grid-template-rows: auto 1fr; }
 body.editing .side, body.editing .editor { display: block; }
