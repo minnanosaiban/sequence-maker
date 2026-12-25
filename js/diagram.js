@@ -71,7 +71,7 @@
   // A4横の印刷できる範囲（281mm × 194mm）の縦横比
   const PAGE_RATIO = 194 / 281;
   const PAGE_MIN_WIDTH = 900; // 登場者が少ない図を、大きく引き伸ばさないための下限
-  const SHRINK = 1.2; // この割合までのはみ出しは、縮小して1枚に収める
+  const SHRINK = 1.3; // この割合までのはみ出しは、縮小して1枚に収める
 
   /** 印刷用に、行の途中で切れないようにページへ分ける */
   function paginate(model) {

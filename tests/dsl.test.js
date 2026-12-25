@@ -10,7 +10,7 @@ test("例はすべて誤りなく読める", () => {
   for (const s of samples) assert.deepStrictEqual(dsl.parse(s.text).errors, [], s.name);
   const ibiden = dsl.parse(samples[0].text);
   assert.strictEqual(ibiden.orgs.length, 6);
-  assert.strictEqual(ibiden.items.filter((i) => i.type === "event").length, 13);
+  assert.strictEqual(ibiden.items.filter((i) => i.type === "event").length, 14);
 });
 
 test("出来事の行は、書き出して読み直しても同じ", () => {
