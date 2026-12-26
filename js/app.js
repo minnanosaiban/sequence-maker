@@ -5,6 +5,7 @@
   const { dsl, diagram, samples } = window.SeqMaker;
   const $ = (id) => document.getElementById(id);
   const STORE = "sequence-maker:text";
+  const MAX_ZOOM = 1.8; // 登場者が少ない図を、画面で引き伸ばしすぎないための上限
 
   const source = $("source");
   const form = $("event-form");
@@ -34,9 +35,9 @@
     state.model = dsl.parse(source.value);
     if (!current()) state.line = null;
     if (!state.model.orgs.some((o) => o.id === state.highlight)) state.highlight = null;
-    $("diagram").replaceChildren(
-      diagram.render(document, state.model, { selectedLine: state.line, highlight: state.highlight, roomy: true }),
-    );
+    const svg = diagram.render(document, state.model, { selectedLine: state.line, highlight: state.highlight, roomy: true });
+    svg.style.maxWidth = `${diagram.layout(state.model).width * MAX_ZOOM}px`;
+    $("diagram").replaceChildren(svg);
     $("errors").replaceChildren(
       ...state.model.errors.map((e) => {
         const li = document.createElement("li");
@@ -249,12 +250,12 @@
     change((await file.text()).replace(/^﻿/, "").replace(/\r\n/g, "\n"), null);
   });
 
-  // 編集欄の表示。選んだ方を覚えておく。初めは、幅の狭い画面では閉じておく
+  // 左メニュー（テキストと入力欄）の開閉。選んだ方を覚えておく。初めは、幅の狭い画面では閉じておく
   const PANEL = "sequence-maker:editor";
   function showEditor(open) {
     document.body.classList.toggle("editing", open);
-    $("toggle-editor").textContent = open ? "編集欄を隠す" : "編集欄を表示";
-    $("toggle-editor").setAttribute("aria-pressed", String(open));
+    $("toggle-editor").textContent = open ? "◀ メニューを閉じる" : "▶ メニューを開く";
+    $("toggle-editor").setAttribute("aria-expanded", String(open));
   }
   $("toggle-editor").addEventListener("click", () => {
     const open = !document.body.classList.contains("editing");

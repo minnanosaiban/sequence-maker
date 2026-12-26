@@ -68,7 +68,6 @@
 
   <nav class="bar no-print" aria-label="操作">
     <label>例を読み込む <select id="sample"><option value="">選択</option></select></label>
-    <button type="button" id="toggle-editor" aria-pressed="false">編集欄を表示</button>
     <button type="button" id="open">テキストを開く</button>
     <button type="button" id="save-text">テキストを保存</button>
     <button type="button" id="save-svg">SVG</button>
@@ -80,7 +79,9 @@
   </nav>
 
   <main>
-    <section class="card side no-print">
+    <div class="left no-print">
+      <button type="button" id="toggle-editor" aria-expanded="false">▶ メニューを開く</button>
+    <section class="card side">
       <h2>テキスト</h2>
       <textarea id="source" spellcheck="false" aria-label="図のテキスト"></textarea>
       <ul id="errors" class="errors" aria-live="polite"></ul>
@@ -101,18 +102,7 @@ org 記号 : 表示名 / 補足
       </details>
     </section>
 
-    <section class="card figure">
-      <div id="diagram"></div>
-      <div class="dock no-print">
-        <div id="detail" class="detail" aria-live="polite"></div>
-        <div class="buttons">
-          <button type="button" id="prev">◀ 前へ</button>
-          <button type="button" id="next">次へ ▶</button>
-        </div>
-      </div>
-    </section>
-
-    <section class="card editor no-print">
+    <section class="card editor">
       <h2 id="form-title">出来事の追加</h2>
       <p class="hint">図の行を押すと編集できます。登場者の名前を押すと、関係する行を強調します。</p>
       <form id="event-form">
@@ -138,6 +128,18 @@ org 記号 : 表示名 / 補足
         </div>
       </form>
     </section>
+    </div>
+
+    <section class="card figure">
+      <div id="diagram"></div>
+      <div class="dock no-print">
+        <div id="detail" class="detail" aria-live="polite"></div>
+        <div class="buttons">
+          <button type="button" id="prev">◀ 前へ</button>
+          <button type="button" id="next">次へ ▶</button>
+        </div>
+      </div>
+    </section>
   </main>
   <div id="pages"></div>
 
@@ -146,7 +148,7 @@ org 記号 : 表示名 / 補足
     <ol>
       <li>下の欄のプロンプトをコピーし、「【内容】」の下に出来事の説明を書き足してからAIに送る</li>
       <li>AIが返したコード（<code>```</code>で囲まれた部分）をコピーする</li>
-      <li>「編集欄を表示」を押し、「テキスト」欄の内容をすべて置き換えて貼り付ける（図がその場で描かれます）</li>
+      <li>左の「メニューを開く」を押し、「テキスト」欄の内容をすべて置き換えて貼り付ける（図がその場で描かれます）</li>
     </ol>
     <p class="ai-warning">AIに送った内容は、そのAIのサービスに渡ります。実名などを伏せてから送ってください。</p>
     <textarea id="ai-prompt" rows="10" readonly aria-label="AIに送るプロンプト"></textarea>

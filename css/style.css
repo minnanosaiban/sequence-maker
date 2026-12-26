@@ -33,14 +33,15 @@ button:disabled { opacity: 0.45; cursor: default; }
 button.primary { background: var(--navy); color: #fff; }
 :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .bar button, .bar select { background: var(--card); }
-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 4px 16px 60px; align-items: start; }
+/* 左メニュー。閉じると開くボタンだけの細い列になり、図が広がる */
+main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding: 4px 16px 60px; }
+body.editing main { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); }
+.left { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+#toggle-editor { position: sticky; top: 8px; z-index: 1; background: var(--navy); color: #fff; }
+body:not(.editing) #toggle-editor { writing-mode: vertical-rl; padding: 12px 6px; }
 .side, .editor { display: none; }
-body.editing main { grid-template-columns: minmax(240px, 300px) minmax(0, 1fr); grid-template-rows: auto 1fr; }
 body.editing .side, body.editing .editor { display: block; }
-.side { grid-column: 1; grid-row: 1; }
-.editor { grid-column: 1; grid-row: 2; }
-.figure { max-width: 1180px; width: 100%; justify-self: center; padding: 20px; }
-body.editing .figure { grid-column: 2; grid-row: 1 / span 2; }
+.figure { align-self: start; padding: 20px; }
 .dock { position: sticky; bottom: 0; background: var(--card); padding: 8px 0; }
 .card { background: var(--card); border-radius: 12px; padding: 14px; min-width: 0; }
 h2 { margin: 0 0 10px; font-size: 1rem; border-left: 4px solid var(--navy); padding-left: 8px; }
@@ -52,7 +53,7 @@ pre { white-space: pre-wrap; font-size: 0.8rem; background: var(--soft); padding
 .detail h3 { margin: 0; font-size: 0.95rem; }
 .detail p { margin: 4px 0 0; }
 .figure .buttons { margin-top: 8px; }
-#diagram svg { display: block; margin: 0 auto; max-width: 100%; min-width: 760px; height: auto; }
+#diagram svg { display: block; margin: 0 auto; width: 100%; min-width: 760px; height: auto; } /* 拡大の上限は app.js で指定する */
 form label { display: block; margin-top: 8px; font-size: 0.85rem; color: var(--muted); }
 form label input, form label select, form label textarea { display: block; width: 100%; margin-top: 2px; color: var(--text); }
 .buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
@@ -63,15 +64,13 @@ form label input, form label select, form label textarea { display: block; width
   h1 { font-size: 1.8rem; }
   .hero-desc { font-size: 1.1rem; }
   main, body.editing main { display: flex; flex-direction: column; align-items: stretch; }
-  .figure { order: -1; padding: 12px; }
+  .left { display: contents; }
+  #toggle-editor, body:not(.editing) #toggle-editor { order: -2; position: static; writing-mode: horizontal-tb; padding: 8px; }
+  .figure { order: -1; padding: 12px; align-self: stretch; }
 }
-/* 広い画面では、詳細を図の右に置く */
+/* 広い画面では画面の端まで使う。メニューを閉じているときは、詳細を図の下に置いて図を大きくする */
 @media (min-width: 1100px) {
-  body { max-width: 1640px; }
-  .figure { max-width: 1440px; }
-  body:not(.editing) .figure { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 16px; align-items: start; }
-  body:not(.editing) .dock { position: sticky; top: 8px; bottom: auto; padding: 0; margin-top: 115px; }
-  body:not(.editing) .detail { margin-top: 0; max-height: calc(100vh - 90px); }
+  body { max-width: none; }
 }
 /* 編集欄を開いているときは、横幅に余裕がある場合だけ右に置く */
 @media (min-width: 1500px) {
